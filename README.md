@@ -1,5 +1,9 @@
 # SCHNIE Launcher · 项目启动器
 
+![项目封面](docs/assets/project-cover.png)
+
+[在线入口](https://sch-nie.com/) · [维护与检查](docs/MAINTENANCE.md) · [问题反馈](https://github.com/schrolemons/launcher.github.io/issues)
+
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 一个基于 [Astro](https://docs.astro.build/) 与 [React](https://react.dev/) 构建的桌面端项目启动器，模仿了《明日方舟》系列游戏的 PC 端启动器（Launcher）样式。
