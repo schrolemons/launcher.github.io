@@ -211,24 +211,24 @@ export default function InformationDock({ project }: { project: LauncherProject 
           id={panelId}
           role="tabpanel"
           aria-labelledby={`${tabId}-${activeFeed}`}
-          aria-describedby={`${panelId}-help`}
+          aria-describedby={pageCount > 1 ? `${panelId}-help` : undefined}
           className="information-dock__feed-list"
           onWheel={onFeedWheel}
           onKeyDown={onFeedKeyDown}
           tabIndex={0}
         >
           <div className="information-dock__feed-page" key={`${project.id}-${activeFeed}-${feedPage}`}>
-            {visibleFeed.length > 0 ? visibleFeed.map((item) => <FeedRow key={`${item.date}-${item.title}`} item={item} />) : <p className="information-dock__empty"><span>暂无{feedTabs.find((tab) => tab.kind === activeFeed)?.label}</span><small>新的动态将在这里与你见面</small></p>}
+            {visibleFeed.length > 0 ? visibleFeed.map((item) => <FeedRow key={`${item.date}-${item.title}`} item={item} />) : <p className="information-dock__empty"><span>暂无{feedTabs.find((tab) => tab.kind === activeFeed)?.label}</span></p>}
           </div>
         </div>
-        <div className="information-dock__footer">
-          <span id={`${panelId}-help`}>{pageCount > 1 ? "滚轮 / ↑ ↓ 翻页" : `${feed.length} 条动态`}</span>
-          {pageCount > 1 && <div className="information-dock__pagination">
+        {pageCount > 1 && <div className="information-dock__footer">
+          <span id={`${panelId}-help`}>滚轮 / ↑ ↓ 翻页</span>
+          <div className="information-dock__pagination">
             <button type="button" aria-label="上一页资讯" aria-controls={panelId} disabled={feedPage === 0} onClick={() => setFeedPage((page) => Math.max(0, page - 1))}>‹</button>
             <span className="information-dock__pager" aria-live="polite">{feedPage + 1} / {pageCount}</span>
             <button type="button" aria-label="下一页资讯" aria-controls={panelId} disabled={feedPage >= pageCount - 1} onClick={() => setFeedPage((page) => Math.min(pageCount - 1, page + 1))}>›</button>
-          </div>}
-        </div>
+          </div>
+        </div>}
       </div>
     </section>
   );

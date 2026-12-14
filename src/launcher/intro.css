@@ -1,0 +1,98 @@
+/* Opening title over the live scene. Removing it cancels the entire sequence. */
+.launcher-intro { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .launcher-intro {
+    position:fixed;
+    inset:0;
+    display:grid;
+    place-items:center;
+    z-index:10;
+    background:#080d14db;
+    color:#f4f6f8;
+    cursor:default;
+    animation:intro-depart 1.36s linear both;
+  }
+  .intro-title {
+    pointer-events:none;
+    font:500 clamp(42px,min(6vw,11vh),108px)/1 var(--display);
+    animation:title-out .32s .65s ease-in both;
+  }
+  .intro-heading {
+    display:flex;
+    align-items:center;
+    gap:.36em;
+    overflow:hidden;
+    padding-block:.05em;
+  }
+  .intro-heading span {
+    letter-spacing:.13em;
+    margin-right:-.13em;
+    animation:type-in .45s .06s cubic-bezier(.18,.76,.2,1) both;
+  }
+  .intro-index {
+    display:flex;
+    gap:.063em;
+    padding:0 .105em;
+    transform:translateY(.045em) skew(-15deg);
+  }
+  .intro-index i {
+    width:.115em;
+    height:.7em;
+    background:currentColor;
+    transform-origin:left bottom;
+    animation:mark-in .35s calc(var(--order) * 45ms) cubic-bezier(.2,.84,.23,1) both;
+  }
+  .intro-index .is-current { background:var(--accent); }
+  .intro-caption {
+    display:flex;
+    align-items:center;
+    gap:1.25em;
+    margin-top:1em;
+    font-size:clamp(12px,.18em,18px);
+    letter-spacing:.28em;
+    animation:caption-in .34s .21s ease-out both;
+  }
+  .intro-caption i {
+    height:1px;
+    flex:1;
+    background:#ffffff61;
+    transform-origin:left;
+    animation:line-in .46s .19s cubic-bezier(.26,.65,.21,1) both;
+  }
+  .intro-project { margin-right:-.24em; font-weight:600; letter-spacing:.24em; }
+  .launcher-mobile-intro { overflow:clip; }
+  .launcher-stage__media--active, .launcher-mobile-intro::before {
+    animation:scene-arrival 1.25s cubic-bezier(.18,.58,.32,1);
+  }
+  body:has(.launcher-intro) :is(.launcher-header,.launcher-mobile-header) {
+    --entry:-10px;
+    animation:interface-in .44s .78s ease-out both;
+  }
+  body:has(.launcher-intro) :is(.launcher-stage__hero,.launcher-mobile-hero) {
+    --entry:16px;
+    animation:interface-in .48s .79s cubic-bezier(.16,.68,.28,1) both;
+  }
+  body:has(.launcher-intro) :is(.launcher-tool-rail,.launcher-stage__bottom,.launcher-mobile-projects,.launcher-mobile-footer) {
+    --entry:12px;
+    animation:interface-in .4s .9s ease-out both;
+  }
+  @media (max-width:899.98px) {
+    .intro-title { font-size:min(12vw,12vh,68px); }
+  }
+}
+@keyframes mark-in { from { transform:scaleY(0); } }
+@keyframes type-in { from { transform:translateY(110%); } }
+@keyframes line-in { from { transform:scaleX(0); } }
+@keyframes caption-in { from { opacity:0; transform:translateY(5px); } }
+@keyframes title-out { to { opacity:0; transform:translateY(-12px); } }
+@keyframes intro-depart {
+  0% { background-color:#080d14; }
+  46% { background-color:#080d14db; }
+  0%,48% { opacity:1; }
+  81%,100% { opacity:0; }
+  0%,61% { pointer-events:auto; }
+  62%,100% { pointer-events:none; }
+}
+@keyframes interface-in { from { opacity:0; transform:translateY(var(--entry)); } }
+@keyframes scene-arrival { from { scale:1.035; } }
+

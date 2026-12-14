@@ -1,10 +1,11 @@
 type LauncherIconProps = {
   className?: string;
-  name?: "bilibili" | "close" | "fullscreen" | "github" | "image" | "info" | "link" | "monitor" | "muted" | "outbound" | "pause" | "play" | "qq" | "video" | "volume" | "wechat";
+  name?: "chat" | "bilibili" | "close" | "fullscreen" | "github" | "image" | "info" | "link" | "monitor" | "muted" | "outbound" | "pause" | "play" | "qq" | "video" | "volume" | "wechat";
 };
 
 function IconDrawing({ name }: { name: NonNullable<LauncherIconProps["name"]> }) {
   switch (name) {
+    case "chat": return <><path d="M4 4h16v12H9l-5 4V4z" /><path d="M8 8h8m-8 4h5" /></>;
     case "bilibili": return <><path d="M8 3v3" /><path d="M16 3v3" /><rect x="3.5" y="6" width="17" height="13" rx="3" /><path d="M9.5 12.5h.01" /><path d="M14.5 12.5h.01" /></>;
     case "close": return <><path d="M6 6l12 12" /><path d="M18 6L6 18" /></>;
     case "fullscreen": return <><path d="M8 3H3v5" /><path d="M16 3h5v5" /><path d="M21 16v5h-5" /><path d="M8 21H3v-5" /></>;

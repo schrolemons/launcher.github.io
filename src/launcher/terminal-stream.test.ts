@@ -22,3 +22,10 @@ it('兼容网关在正文后省略 DONE 标记的完整响应', async () => {
   await readTerminalStream(body, e => { if (e.type === 'text') text.push(e.value); });
   expect(text.join('')).toBe('完成');
 });
+
+it('同一帧到达的末尾正文和长度限制通知都保留', async () => {
+  const events: string[] = [];
+  const body = new Response('data: {"choices":[{"delta":{"content":"最后一句"},"finish_reason":"length"}]}\n\ndata: [DONE]\n\n').body!;
+  await readTerminalStream(body, event => events.push(event.type === 'text' ? event.value : event.type));
+  expect(events).toEqual(['最后一句', 'length', 'done']);
+});

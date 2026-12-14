@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import LauncherIcon from "./LauncherIcon";
 
 type TopControlsProps = {
-  projectUrl: string;
   muted: boolean;
   paused: boolean;
   playable: boolean;
@@ -15,11 +14,10 @@ type TopControlsProps = {
   onToggleMediaMode: () => void;
 };
 
-export default function TopControls({ projectUrl, muted, paused, playable, soundAvailable = playable, mediaMode, mediaToggleable, hideMediaControls = false, onToggleMuted, onTogglePaused, onToggleMediaMode }: TopControlsProps) {
+export default function TopControls({ muted, paused, playable, soundAvailable = playable, mediaMode, mediaToggleable, hideMediaControls = false, onToggleMuted, onTogglePaused, onToggleMediaMode }: TopControlsProps) {
   const [fullscreenError, setFullscreenError] = useState("");
   const [pausedHint, setPausedHint] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
-  const hostname = new URL(projectUrl).hostname;
 
   useEffect(() => {
     const sync = () => setFullscreen(Boolean(document.fullscreenElement));
@@ -49,7 +47,6 @@ export default function TopControls({ projectUrl, muted, paused, playable, sound
 
   return (
     <header className="launcher-top-controls">
-      <p className="launcher-top-controls__domain">{hostname}</p>
       <div className="launcher-top-controls__actions">
         {!hideMediaControls && <>
         <button

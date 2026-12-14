@@ -21,7 +21,7 @@ describe("background playback", () => {
     render(<BackgroundStage {...props} onPlaybackAvailabilityChange={availability} />);
     fireEvent.error(screen.getByTestId("launcher-video"));
     expect(screen.queryByTestId("launcher-video")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "ARK 背景" })).toHaveAttribute("src", "/images/media/2-1.jpg");
+    expect(screen.getByRole("img", { name: "ARK 背景" })).toHaveAttribute("src", "/images/media/2-1.webp");
     expect(availability).toHaveBeenLastCalledWith(false);
   });
 });

@@ -122,10 +122,16 @@ it('读取模型状态控制行并隐藏控制语法，仅保留引用过的资�
   expect(screen.getByRole('meter', { name: '回答可信度' })).toHaveAttribute('aria-valuenow', '88');
   expect(screen.getByRole('meter', { name: '好感度' })).toHaveAttribute('aria-valuenow', '76');
   expect(screen.getByText('已核对。')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '参考资料 1' })).toHaveAttribute('href', 'https://world.sch-nie.com/articles/end');
+  fireEvent.click(screen.getByText('参考资料 · 1'));
+  fireEvent.click(screen.getByRole('button', { name: '追问《终末阵列》' }));
+  expect(screen.getByRole('textbox', { name: '输入你的问题' })).toHaveValue('请结合《终末阵列》的“规则”说明：');
+  expect(fetcher).toHaveBeenCalledTimes(1);
   expect(screen.getAllByRole('link', { name: /阅读《终末阵列》/ })).toHaveLength(1);
   expect(screen.getByRole('link', { name: /阅读《终末阵列》/ })).toHaveAttribute('href', 'https://world.sch-nie.com/articles/end');
   expect(screen.queryByText(/%status trust/)).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '新对话' }));
+  expect(screen.getByRole('textbox', { name: '输入你的问题' })).toHaveValue('');
   expect(screen.queryByRole('meter', { name: '回答可信度' })).not.toBeInTheDocument();
   expect(screen.queryByRole('meter', { name: '好感度' })).not.toBeInTheDocument();
   expect(screen.getByRole('status')).toHaveTextContent('就绪');
@@ -161,15 +167,18 @@ it('切换交流模式会同步更新简介、推荐入口和输入提示', () =
   fireEvent.click(screen.getByRole('combobox', { name: '交流模式' }));
   fireEvent.click(screen.getByRole('option', { name: /资料考据/ }));
   expect(screen.getByRole('heading', { name: '世界终端' })).toBeInTheDocument();
-  expect(screen.getByText('沿着原文，核对细节。')).toBeInTheDocument();
-  expect(screen.getByPlaceholderText('想核对哪处原文？')).toBeInTheDocument();
+  expect(screen.getByText('原文考据')).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('输入要核对的说法')).toBeInTheDocument();
   const cards = screen.getAllByRole('button').filter(b => b.className.includes('suggestion-card'));
   expect(cards.length).toBe(3);
   fireEvent.click(screen.getByRole('combobox', { name: '网站来源' }));
   fireEvent.click(screen.getByRole('option', { name: /BLOG/ }));
   const blogCards = screen.getAllByRole('button').filter(b => b.className.includes('suggestion-card'));
   expect(blogCards).toHaveLength(3);
-  expect(blogCards.every(b => b.textContent?.includes('原文依据'))).toBe(true);
+  expect(blogCards.every(b => b.title.includes('原文依据') && !b.textContent?.includes('原文依据'))).toBe(true);
+  fireEvent.click(blogCards[0]);
+  expect(screen.getByRole('textbox', { name: '输入你的问题' })).toHaveValue(blogCards[0].title);
+  expect(fetcher).not.toHaveBeenCalled();
   expect(blogCards.every(b => !b.textContent?.includes('核心设定'))).toBe(true);
 });
 
@@ -194,13 +203,76 @@ it.each(['', ' sources=none'])('四条候选中只显示正文引用的第三条
 it('连接中断后保留已生成内容的真实引用，仍标记为未完成', async () => {
   const source = { number: 1, title: '已用原文', section: '正文', category: 'world', url: 'https://world.sch-nie.com/posts/1', urlKind: 'article' };
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, body: new Response(
-    `event: sources\ndata: ${JSON.stringify([source])}\n\ndata: ${JSON.stringify({ choices: [{ delta: { content: '已生成的内容。［1］' } }] })}\n\nevent: error\ndata: {"error":"连接中断"}\n\n`
+    `event: sources\ndata: ${JSON.stringify([source])}\n\ndata: ${JSON.stringify({ choices: [{ delta: { content: '已生成的内容。［1］' } }] })}\n\nevent: error\ndata: {"error":"连接中断","phase":"读取模型流","code":"CHAT_STREAM_FAILED","requestId":"test-id"}\n\n`
   ).body }));
   render(<WorldTerminal />);
   fireEvent.click(screen.getByRole('button', { name: /打开世界终端/ }));
   fireEvent.change(screen.getByRole('textbox', { name: '输入你的问题' }), { target: { value: '测试中断' } });
   fireEvent.click(screen.getByRole('button', { name: '发送问题' }));
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('连接中断'));
+  expect(screen.getByRole('alert')).toHaveTextContent('读取模型流 · CHAT_STREAM_FAILED · 请求 test-id');
   expect(screen.getByText('世界终端 · 未完成')).toBeInTheDocument();
   expect(screen.getByText('参考资料 · 1')).toBeInTheDocument();
+});
+
+it('长回答保留在屏幕上，下一轮发送服务端能接受的历史', async () => {
+  const content = '前'.repeat(4500) + '结尾';
+  const fetcher = vi.fn().mockResolvedValueOnce({ ok: true, body: new Response(
+    'data: ' + JSON.stringify({ choices: [{ delta: { content } }] }) + '\n\ndata: [DONE]\n\n'
+  ).body }).mockResolvedValueOnce({ ok: false, json: async () => ({ error: '测试结束' }) });
+  vi.stubGlobal('fetch', fetcher);
+  render(<WorldTerminal />);
+  fireEvent.click(screen.getByRole('button', { name: /打开世界终端/ }));
+  const editor = screen.getByRole('textbox', { name: '输入你的问题' });
+  fireEvent.change(editor, { target: { value: '解释世界模型' } });
+  fireEvent.click(screen.getByRole('button', { name: '发送问题' }));
+  await screen.findByText(content);
+  fireEvent.change(editor, { target: { value: '再举个例子' } });
+  fireEvent.click(screen.getByRole('button', { name: '发送问题' }));
+  await screen.findByRole('alert');
+  const history = JSON.parse(fetcher.mock.calls[1][1].body).messages;
+  expect(history).toHaveLength(3);
+  expect(history[1].content.length).toBeLessThanOrEqual(4000);
+  expect(history[1].content).toMatch(/^前.*结尾$/s);
+  expect(screen.getByText(content)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('combobox', { name: '交流模式' }));
+  fireEvent.click(screen.getByRole('option', { name: /资料考据/ }));
+  expect(screen.getByText(content)).toBeInTheDocument();
+});
+
+it('退出设置丢弃未保存的参数，聊天草稿仍保留', () => {
+  render(<WorldTerminal mobile />);
+  fireEvent.click(screen.getByRole('button', { name: /打开世界终端/ }));
+  const editor = screen.getByRole('textbox', { name: '输入你的问题' });
+  fireEvent.change(editor, { target: { value: '原来的问题' } });
+  const trigger = screen.getByRole('button', { name: '模型设置' });
+  fireEvent.click(trigger);
+  expect(editor).not.toBeVisible();
+  fireEvent.change(screen.getByLabelText('模型名称'), { target: { value: 'draft-model' } });
+  fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
+  expect(screen.getByRole('alert')).toBeVisible();
+  expect(screen.getByLabelText('API Key')).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: '关闭模型设置' }));
+  expect(trigger).toHaveFocus();
+  expect(editor).toHaveValue('原来的问题');
+  expect(localStorage.getItem('sch-nie:llm-config')).toBeNull();
+  fireEvent.click(trigger);
+  expect(screen.getByLabelText('模型名称')).toHaveValue('');
+});
+it('每次打开设置都遮住密钥，恢复默认清除模型偏好', () => {
+  render(<WorldTerminal />);
+  fireEvent.click(screen.getByRole('button', { name: /打开世界终端/ }));
+  const trigger = screen.getByRole('button', { name: '模型设置' });
+  fireEvent.click(trigger);
+  fireEvent.change(screen.getByLabelText('API Key'), { target: { value: 'test-key' } });
+  fireEvent.click(screen.getByRole('button', { name: '显示密钥' }));
+  expect(screen.getByLabelText('API Key')).toHaveAttribute('type', 'text');
+  fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
+  expect(trigger).toHaveFocus();
+  fireEvent.click(trigger);
+  expect(screen.getByLabelText('API Key')).toHaveAttribute('type', 'password');
+  fireEvent.click(screen.getByRole('button', { name: '恢复默认' }));
+  expect(localStorage.getItem('sch-nie:llm-config')).toBeNull();
+  fireEvent.click(trigger);
+  expect(screen.getByLabelText('API Key')).toHaveValue('');
 });

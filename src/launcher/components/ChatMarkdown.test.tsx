@@ -28,3 +28,10 @@ it('把大 ASCII 表情保留为等宽视觉块', () => {
   expect(document.querySelector('.chat-markdown__ascii')).toBeInTheDocument();
   expect(document.querySelector('.chat-markdown__ascii')?.textContent).toContain('^_^');
 });
+
+it('步骤保留序号，代码示例中的提示块保持原文', () => {
+  render(<ChatMarkdown content={'2. 第二步\n3. 第三步\n\n```txt\n%note tip%\n示例\n%endnote%\n```'} />);
+  expect(screen.getByRole('list').tagName).toBe('OL');
+  expect(screen.getByRole('list')).toHaveAttribute('start', '2');
+  expect(document.querySelector('pre code')?.textContent).toBe('%note tip%\n示例\n%endnote%');
+});

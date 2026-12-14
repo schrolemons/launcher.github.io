@@ -12,9 +12,8 @@ export default function ProjectAction({ project }: ProjectActionProps) {
 
   return (
     <div className="launcher-project-action">
-      <p className="launcher-project-action__caption"><span>{project.code}</span><span>PROJECT ACCESS</span></p>
       <a className="launcher-action" href={project.url} rel="noopener noreferrer" target="_blank">
-        {project.actionLabel} <LauncherIcon name="outbound" />
+        <span>{project.actionLabel}</span><svg aria-hidden="true" fill="none" viewBox="0 0 32 32" stroke="currentColor" strokeWidth="2"><path d="M3 16h24m-9-9 9 9-9 9" /></svg>
       </a>
       <button
         aria-expanded={detailsOpen}
@@ -29,6 +28,7 @@ export default function ProjectAction({ project }: ProjectActionProps) {
         <section aria-label={`${project.name} 详情`} className="launcher-project-action__details">
           <strong>{project.name}</strong>
           <p>{project.description}</p>
+          {(project.id === "ark" || project.id === "world") && <p>ARK / WORLD 使用同一世界档案，仅呈现方式不同</p>}
           <span>{hostname}</span>
         </section>
       )}

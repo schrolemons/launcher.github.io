@@ -20,6 +20,8 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
     const param = new URLSearchParams(window.location.search).get("project");
     return launcherProjects.some((project) => project.id === param) ? (param as ProjectId) : "ark";
   });
+  // 只挂载访问过的项目，切回时保留播放位置。
+  const [visited, setVisited] = useState(() => new Set([activeId]));
   const [mediaPaused, setMediaPaused] = useState(false);
   const [muted, setMuted] = useState(true);
   const [mediaMode, setMediaMode] = useState<"video" | "image">("video");
@@ -36,6 +38,18 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
   const activeProject = getProjectById(activeId);
   const displayedProject = activeProject.id === "ark" && arkFeeds ? { ...activeProject, feeds: arkFeeds } : activeProject;
   const effectiveMediaMode = reducedMotion ? "image" : mediaMode;
+
+  useEffect(() => {
+    // The desktop bundle can finish after the opening scene has already started.
+    const opening = document.querySelector(".launcher-intro")?.getAnimations?.()[0];
+    if (opening && typeof opening.startTime === "number") {
+      for (const effect of windowRef.current?.getAnimations({ subtree: true }) ?? []) {
+        if (effect instanceof CSSAnimation && effect.animationName === "interface-in") {
+          effect.startTime = opening.startTime;
+        }
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -177,6 +191,7 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
   const selectProject = useCallback((projectId: ProjectId) => {
     if (projectId === activeId) return;
     setActiveId(projectId);
+    setVisited((ids) => ids.has(projectId) ? ids : new Set([...ids, projectId]));
     setOpenToolId(null);
     setHasPlayableMedia(false);
 
@@ -227,11 +242,9 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
         "--accent-soft": displayedProject.accentSoft,
       } as CSSProperties}
     >
-      <div className="launcher-window" ref={windowRef}>
-        <ProjectRail projects={launcherProjects} activeId={activeId} onSelect={selectProject} />
+      <div className="launcher-window" data-terminal-open={terminalOpen} ref={windowRef}>
         <main className="launcher-stage" data-project={displayedProject.id}>
-          <div className="launcher-stage__ambient" style={{ "--ambient-image": `url(${displayedProject.media.poster ?? displayedProject.media.src})` } as CSSProperties} />
-          {launcherProjects.map((project) => (
+          {launcherProjects.filter(project => visited.has(project.id)).map((project) => (
             <BackgroundStage
               key={`media-${project.id}`}
               project={project}
@@ -243,7 +256,7 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
             />
           ))}
           {launcherProjects.map((project) =>
-            project.audio ? (
+            project.audio && visited.has(project.id) && effectiveMediaMode === "video" ? (
               <audio
                 key={`audio-${project.id}`}
                 ref={(el) => {
@@ -252,42 +265,45 @@ export default function LauncherApp({ arkFeeds }: { arkFeeds?: LauncherProject["
                 data-testid="launcher-audio"
                 src={project.audio.src}
                 loop={project.audio.loop}
-                preload="auto"
+                preload={project.id === activeId ? "auto" : "none"}
                 muted
               />
             ) : null
           )}
           <div className="launcher-stage__vignette" />
-          <div className="launcher-stage__readability" />
-          {displayedProject.id === "zero" && <div className="zero-stage-mark" aria-hidden="true"><span>00 / ORIGIN</span><span>SCHNIE — ZERO</span></div>}
-          <div className="launcher-stage__content" data-playable-media={hasPlayableMedia && effectiveMediaMode === "video"}>
-            <img className="launcher-brand-logo" src="/images/logo.png" alt="SCHNIE logo" />
-            <WorldTerminal accent={displayedProject.accent} onOpenChange={setTerminalOpen} />
-            <TopControls
-              hideMediaControls={displayedProject.id === "zero"}
-              mediaMode={effectiveMediaMode}
-              mediaToggleable={displayedProject.media.kind === "video" && !reducedMotion}
-              muted={muted}
-              onToggleMediaMode={toggleMediaMode}
-              onToggleMuted={toggleMuted}
-              onTogglePaused={togglePaused}
-              paused={mediaPaused}
-              playable={hasPlayableMedia && effectiveMediaMode === "video"}
-              soundAvailable={hasPlayableMedia && effectiveMediaMode === "video"}
-              projectUrl={displayedProject.url}
-            />
+          <div className="launcher-stage__content">
+            <div className="launcher-header">
+              <img className="launcher-brand-logo" src="/images/logo.webp" alt="SCHNIE logo" />
+              <ProjectRail projects={launcherProjects} activeId={activeId} onSelect={selectProject} />
+              <WorldTerminal accent={displayedProject.accent} onOpenChange={setTerminalOpen} />
+              <TopControls
+                hideMediaControls={displayedProject.id === "zero"}
+                mediaMode={effectiveMediaMode}
+                mediaToggleable={displayedProject.media.kind === "video" && !reducedMotion}
+                muted={muted}
+                onToggleMediaMode={toggleMediaMode}
+                onToggleMuted={toggleMuted}
+                onTogglePaused={togglePaused}
+                paused={mediaPaused}
+                playable={hasPlayableMedia && effectiveMediaMode === "video"}
+                soundAvailable={hasPlayableMedia && effectiveMediaMode === "video"}
+              />
+            </div>
             <section
-              className="launcher-stage__hero launcher-project-visual"
+              className="launcher-stage__hero"
               data-project-id={displayedProject.id}
               data-testid="launcher-hero"
-              key={`hero-${displayedProject.id}`}
             >
-              {displayedProject.id === "zero" ? <ZeroIdentity project={displayedProject} /> : <ProjectIdentity project={displayedProject} />}
+              <div className="launcher-project-visual" key={displayedProject.id}>
+                {displayedProject.id === "zero" ? <ZeroIdentity project={displayedProject} /> : <ProjectIdentity project={displayedProject} />}
+                <ProjectAction project={displayedProject} />
+              </div>
             </section>
             <div className="launcher-stage__bottom" data-testid="launcher-bottom">
-              <div className="launcher-stage__floor" aria-hidden="true" />
-              {displayedProject.id === "zero" ? <ZeroArchive project={displayedProject} /> : <InformationDock key={`dock-${displayedProject.id}`} project={displayedProject} />}
-              <ProjectAction key={`action-${displayedProject.id}`} project={displayedProject} />
+              {displayedProject.id === "zero" ? <ZeroArchive project={displayedProject} /> :
+                (displayedProject.slides.length > 0 || Object.values(displayedProject.feeds).some(feed => feed.length > 0)) ?
+                <InformationDock key={displayedProject.id} project={displayedProject} /> :
+                <small className="launcher-stage__copyright">© {new Date().getFullYear()} SCHNIE</small>}
             </div>
           </div>
           <ToolRail

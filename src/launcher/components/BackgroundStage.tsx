@@ -38,7 +38,6 @@ export default function BackgroundStage({ project, paused, muted, visible, media
     video.addEventListener("canplay", markReady);
     video.addEventListener("error", markFailed);
     video.src = media.src;
-    video.load();
 
     return () => {
       video.removeEventListener("canplay", markReady);
@@ -96,7 +95,7 @@ export default function BackgroundStage({ project, paused, muted, visible, media
         muted
         loop
         playsInline
-        preload="auto"
+        preload={visible ? "auto" : "none"}
         style={style}
       />
     );

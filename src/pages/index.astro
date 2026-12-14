@@ -1,72 +1,102 @@
 ---
+import { getImage } from "astro:assets";
+import archiveCover from "../../public/images/media/2-1.webp";
 import LauncherLayout from "../layouts/LauncherLayout.astro";
 import DesktopLauncher from "../launcher/DesktopLauncher";
 import WorldTerminal from "../launcher/components/WorldTerminal";
 import { launcherProjects } from "../launcher/config";
 
-const base = import.meta.env.BASE_URL;
-const logo = base + "images/logo.png";
+const cover = await getImage({ src: archiveCover, width: 1320, format: "webp", quality: 84 });
 ---
 
 <LauncherLayout title="SCHNIE // PROJECT LAUNCHER" description="SCH-NIE 项目启动器">
-  <div class="launcher-mobile-scene">
-    <div class="launcher-mobile-scene__bg">
-      <div class="launcher-mobile-scene__gradient-1" />
-      <div class="launcher-mobile-scene__gradient-2" />
-      <div class="launcher-mobile-scene__scanlines" />
+  <link slot="preload" rel="preload" as="image" href={cover.src} media="(max-width: 899.98px)" fetchpriority="high" />
+  <style is:inline set:html={`:root { --archive-cover: url("${cover.src}"); }`} />
+  <div class="launcher-intro" aria-hidden="true">
+    <div class="intro-title">
+      <div class="intro-heading">
+        <div class="intro-index">
+          {launcherProjects.map((project, i) => (
+            <i data-id={project.id} data-code={project.code} style={`--accent: ${project.accent}; --order: ${i}`}></i>
+          ))}
+        </div>
+        <span>SCHNIE</span>
+      </div>
+      <div class="intro-caption">
+        <span>第九边缘</span>
+        <i></i>
+        <span class="intro-project">ARK</span>
+      </div>
     </div>
-
-    <header class="launcher-mobile-header">
-      <img class="launcher-mobile-header__logo" src={logo} alt="SCHNIE" width="64" height="64" />
-      <div class="launcher-mobile-header__brand">
-        <span class="launcher-mobile-header__wordmark">SCHNIE</span>
-        <span class="launcher-mobile-header__subtitle">PROJECT LAUNCHER</span>
-      </div>
-    </header>
-
-    <section class="launcher-mobile-hero">
-      <p class="launcher-mobile-hero__eyebrow">SCHNIE // 第九边缘</p>
-      <h1 class="launcher-mobile-hero__title">浊尘点墨，画境寻音</h1>
-      <p class="launcher-mobile-hero__desc">请使用桌面设备访问，体验完整启动器功能</p>
-      <WorldTerminal mobile client:only="react" />
-    </section>
-
-    <section class="launcher-mobile-projects">
-      <h2 class="launcher-mobile-projects__title">探索项目</h2>
-      <div class="launcher-mobile-projects__grid">
-        {launcherProjects.map((project) => (
-          <a
-            class="launcher-mobile-card"
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={`--card-accent: ${project.accent}; --card-accent-soft: ${project.accentSoft}`}
-          >
-            <div class="launcher-mobile-card__media">
-              <img src={project.media.thumb ?? (project.media.kind === "video" ? project.media.poster : project.media.src)} alt="" loading="lazy" width="160" height="160" />
-              <div class="launcher-mobile-card__media-overlay" />
-            </div>
-            <div class="launcher-mobile-card__body">
-              <span class="launcher-mobile-card__code">{project.code}</span>
-              <h3 class="launcher-mobile-card__name">{project.name}</h3>
-              <p class="launcher-mobile-card__desc">{project.description}</p>
-              <span class="launcher-mobile-card__action">
-                {project.actionLabel}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
-              </span>
-            </div>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <footer class="launcher-mobile-footer">
-      <p class="launcher-mobile-footer__brand">SCHNIE</p>
-      <p class="launcher-mobile-footer__tagline">一站式项目平台 · 集合所有 SCHNIE 世界项目</p>
-      <p class="launcher-mobile-footer__copy">&copy; {new Date().getFullYear()} SCHNIE. All rights reserved.</p>
-    </footer>
   </div>
 
+  <script is:inline>
+    (() => {
+      const intro = document.querySelector('.launcher-intro');
+      const project = new URLSearchParams(location.search).get('project');
+      const marks = [...intro.querySelectorAll('.intro-index i')];
+      const selected = matchMedia('(min-width: 900px)').matches && marks.find(mark => mark.dataset.id === project);
+      const current = selected || marks[0];
+      current.classList.add('is-current');
+      intro.querySelector('.intro-project').textContent = current.dataset.code;
+      const events = new AbortController();
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      const finish = () => {
+        events.abort();
+        intro.remove();
+      };
+      if (motion.matches) return finish();
+      motion.addEventListener('change', finish, { once: true, signal: events.signal });
+      intro.addEventListener('animationend', event => {
+        if (event.target === intro && event.animationName === 'intro-depart') finish();
+      });
+      for (const type of ['pointerdown', 'keydown', 'wheel']) {
+        window.addEventListener(type, finish, { passive: true, signal: events.signal });
+      }
+    })();
+  </script>
+
+  <div class="launcher-mobile-scene">
+    <div class="launcher-mobile-window">
+      <div class="launcher-mobile-intro">
+        <header class="launcher-mobile-header">
+          <img src="/images/logo.webp" alt="第九边缘" width="124" height="62" />
+          <WorldTerminal mobile client:media="(max-width: 899.98px)" />
+        </header>
+        <section class="launcher-mobile-hero">
+          <h1>SCHNIE</h1>
+          <p>浊尘点墨，画境寻音</p>
+        </section>
+      </div>
+
+      <nav class="launcher-mobile-projects" aria-label="项目入口">
+        <div class="launcher-mobile-projects__grid">
+          {launcherProjects.map((project) => (
+            <a
+              class="launcher-mobile-card"
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${project.name}，${project.actionLabel}`}
+              data-entry={project.id}
+            >
+              <img
+                src={project.media.thumb.replace(/\.webp$/, ".jpg")}
+                srcset={`${project.media.thumb} 2x`}
+                alt="" width="96" height="80" loading="lazy" decoding="async" fetchpriority="low"
+              />
+              <h3>{project.code}</h3>
+              <p>{project.actionLabel}</p>
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M5 19 19 5M6 5h13v13"/>
+              </svg>
+            </a>
+          ))}
+        </div>
+      </nav>
+      <footer class="launcher-mobile-footer">&copy; {new Date().getFullYear()} SCHNIE</footer>
+    </div>
+  </div>
   <div class="launcher-desktop-root">
     <DesktopLauncher client:only="react" />
   </div>
