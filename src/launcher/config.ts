@@ -6,12 +6,11 @@ const emptyFeeds = () => ({
   information: [],
 });
 
-// 资讯/新闻条目与左侧轮播图统一占位外链。后续按条目替换为各自的实际外部链接即可，顺序即下方数组顺序。
-const PLACEHOLDER_HREF = "https://www.bilibili.com/video/BV1QWYi6MEh3?vd_source=c31b2b4f63346d86b55d9987ff6fbd55";
+const ARK_URL = "https://ark.sch-nie.com/";
 
 const arkFeeds = {
   announcement: [
-    { title: "第九边缘：即刻启程", date: "2026-09-13", href: PLACEHOLDER_HREF, tag: "宣传" },
+    { title: "第九边缘：即刻启程", date: "2026-09-13", href: "https://www.bilibili.com/video/BV1QWYi6MEh3", tag: "宣传" },
   ],
   news: [
     
@@ -27,7 +26,7 @@ export const launcherProjects = [
     name: "SCHNIE:ARK",
     code: "ARK",
     description: "第九边缘 · 世界档案总览",
-    url: "https://ark.sch-nie.com/",
+    url: ARK_URL,
     actionLabel: "进入方舟",
     accent: "#f4ee00",
     accentSoft: "rgba(244, 238, 0, 0.22)",
@@ -41,9 +40,9 @@ export const launcherProjects = [
     },
     audio: { src: "/audios/ark.mp3", loop: true },
     slides: [
-      { title: "用户文档", image: "/info-swiper/UserDocumentation.webp", href: PLACEHOLDER_HREF },
-      { title: "第九宇宙", image: "/info-swiper/Blog.webp", href: PLACEHOLDER_HREF },
-      { title: "角色诞生", image: "/info-swiper/DeveloperDocumentation.webp", href: PLACEHOLDER_HREF },
+      { title: "用户文档", image: "/info-swiper/UserDocumentation.webp", href: `${ARK_URL}docs/` },
+      { title: "第九宇宙", image: "/info-swiper/Blog.webp", href: `${ARK_URL}world/` },
+      { title: "角色诞生", image: "/info-swiper/DeveloperDocumentation.webp", href: `${ARK_URL}operator/` },
     ],
     feeds: arkFeeds,
   },
