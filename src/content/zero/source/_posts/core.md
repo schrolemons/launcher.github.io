@@ -12,19 +12,19 @@ content_stats:
   han_characters: 115
   non_han_words: 8
   character_count: 152
-  content_hash: 35a45d1f3f76654febf19fa62dc0305736bfc792a99985815b0b67379d0536d9
+  content_hash: 6ba293e85e2ff6cdf84b679bd82becb27e3cd2b9621ad83dc9b59020e9d1e044
 ---
 
-1.第九边缘关于宇宙的一个猜想：[点击下载](/download/SCHNIE关于宇宙的一个猜想.pdf)
-2.第九边缘关于自然的一个看法：[点击下载](/download/SCHNIE关于自然的一个看法.pdf)
-3.第九边缘关于人生的一个判断：[点击下载](/download/SCHNIE关于人生的一个判断.pdf)
+1.第九边缘关于宇宙的一个猜想：[点击下载](/download/第九边缘：宇宙基础.pdf)
+2.第九边缘关于自然的一个看法：[点击下载](/download/第九边缘：自然万态.pdf)
+3.第九边缘关于人生的一个判断：[点击下载](/download/第九边缘：人生行迹.pdf)
 
 ---
 
-4.灵耀体系-火神契约（泛用方法）：[点击下载](/download/灵耀体系：火神契约.pdf)
+4.灵耀体系-火神契约（泛用方法）：[点击下载](/download/第九边缘：火神契约.pdf)
 5.灵耀体系-金泽范式（处事观点）：[点击下载](/download/灵耀体系：金泽范式.pdf)
-6.灵耀体系-草引流辰（认知引导）：[点击下载](/download/SCHNIE：协作者测试.docx)
+6.灵耀体系-草引流辰（认知引导）：[在线查看](/cogn/)
 
 ---
 
-7.灵耀体系-阳创彼日（2026年设定集）：[点击下载](/download/第九边缘：溯梦蓝海.pdf)
+7.灵耀体系-阳创彼日（2026年设定集）：[点击下载](/download/seablue.pdf)

@@ -1,7 +1,7 @@
 ---
 overview_schema: 1
-generated_at: '2026-10-21T11:14:26.123Z'
-revision: 7846d5a05d429fa63ee7e040bbdbabb385b413233c8a4f3ee4ce61191a6fba45
+generated_at: '2026-12-21T13:16:05.158Z'
+revision: efe2af701cd6dc63880fcaa6d41daff3450553ef76b52f89d2b27acacbb0a9e7
 article_count: 128
 word_count: 280063
 character_count: 345679
@@ -48,8 +48,8 @@ content_locations 标注每个概念的入口、分散正文、配套文字和�
 ```json
 {
   "schema": 1,
-  "generated_at": "2026-10-21T11:14:26.123Z",
-  "revision": "7846d5a05d429fa63ee7e040bbdbabb385b413233c8a4f3ee4ce61191a6fba45",
+  "generated_at": "2026-12-21T13:16:05.158Z",
+  "revision": "efe2af701cd6dc63880fcaa6d41daff3450553ef76b52f89d2b27acacbb0a9e7",
   "scope": "launcher/src/content 中的公开 Markdown 副本；从 BLOG/WORLD/ZERO 的 source 分支或本地源码只读采集，保留网站及原路径；不是网页运行时动态内容统计",
   "counting": {
     "word_count": "汉字 Unicode 码点数 + 非汉字文字/数字词组数；英文缩写和连字符词算一个词",
@@ -3825,7 +3825,7 @@ content_locations 标注每个概念的入口、分散正文、配套文字和�
           "han_characters": 115,
           "non_han_words": 8,
           "character_count": 152,
-          "content_hash": "35a45d1f3f76654febf19fa62dc0305736bfc792a99985815b0b67379d0536d9"
+          "content_hash": "6ba293e85e2ff6cdf84b679bd82becb27e3cd2b9621ad83dc9b59020e9d1e044"
         }
       }
     },
@@ -4083,7 +4083,7 @@ content_locations 标注每个概念的入口、分散正文、配套文字和�
           "han_characters": 100,
           "non_han_words": 8,
           "character_count": 137,
-          "content_hash": "9e21967dac6a45ecc8d6c8909c42da71fa80f72411e342aa9a2022b257a83f50"
+          "content_hash": "3ff1d6931ee192124eaeb6bc32ba3a3b6023093e2fedb239b71b6799a1d5c67a"
         }
       }
     },
