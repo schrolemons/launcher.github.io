@@ -28,3 +28,11 @@ describe("feed pagination", () => {
     expect(screen.getByText("公告 1")).toBeInTheDocument();
   });
 });
+
+it("links each ARK slide to its corresponding section", () => {
+  render(<InformationDock project={getProjectById("ark")} />);
+  for (const [title, path] of [["用户文档", "docs"], ["第九宇宙", "world"], ["角色诞生", "operator"]]) {
+    const link = screen.getByAltText(title).closest("a");
+    expect(link).toHaveAttribute("href", `https://ark.sch-nie.com/${path}/`);
+  }
+});
